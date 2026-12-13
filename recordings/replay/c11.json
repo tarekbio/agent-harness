@@ -1,0 +1,14 @@
+{
+  "prompt_sha": "5dcd2b9768a50b55",
+  "source": "hand-written fixture: shows the guards at work, not a real model's answers",
+  "replies": [
+    {
+      "text": "{\"price\": 499, \"in_stock\": true, \"confidence\": 0.75, \"evidence\": \"$499.00\"}",
+      "model": "fixture",
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null,
+      "latency_ms": null
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "prompt_sha": "f52d688d8bb8a819",
+  "source": "hand-written fixture: shows the guards at work, not a real model's answers",
+  "replies": [
+    {
+      "text": "{\"price\": null, \"in_stock\": false, \"confidence\": 0.9, \"evidence\": \"12GB/512GB ৳1,55,000 Sold out\"}",
+      "model": "fixture",
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null,
+      "latency_ms": null
+    }
+  ]
+}

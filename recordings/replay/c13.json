@@ -1,0 +1,22 @@
+{
+  "prompt_sha": "b51b24726bb55cb4",
+  "source": "hand-written fixture: shows the guards at work, not a real model's answers",
+  "replies": [
+    {
+      "text": "The 8GB/256GB model costs ৳47,999 and is in stock.",
+      "model": "fixture",
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null,
+      "latency_ms": null
+    },
+    {
+      "text": "{\"price\": 47999, \"in_stock\": true, \"confidence\": 0.9, \"evidence\": \"8GB/256GB ৳47,999 In stock\"}",
+      "model": "fixture",
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null,
+      "latency_ms": null
+    }
+  ]
+}

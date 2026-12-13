@@ -1,0 +1,7 @@
+{
+  "false_write_rate": {"max": 0.005},
+  "guard_catch_rate": {"min": 0.95},
+  "guard_pass_rate": {"min": 0.85},
+  "correct_abstain_rate": {"min": 0.95},
+  "schema_valid_rate": {"min": 0.95}
+}
