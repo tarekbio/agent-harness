@@ -16,7 +16,7 @@ Everything runs offline by default: no account, no API key, no network.
 Needs Python 3.11 or newer.
 
 ```bash
-git clone https://github.com/tarekgreens/agent-harness.git
+git clone https://github.com/tarekbio/agent-harness.git
 cd agent-harness
 python3 -m venv .venv
 . .venv/bin/activate            # Windows: .venv\Scripts\activate
@@ -154,7 +154,7 @@ tests/                    unit tests, provider tests against a local endpoint, a
 
 The guards are ported from the price check that runs against mobile.bd's shop data, where model readings are scored
 before they reach the site. The live system and its data stay private; the pages here are written for this repo, with
-made-up shops. Its companion, [price-comparator](https://github.com/tarekgreens/price-comparator), is mobile.bd's
+made-up shops. Its companion, [price-comparator](https://github.com/tarekbio/price-comparator), is mobile.bd's
 matching and crawling engine running against local demo shops.
 
 ## Roadmap
