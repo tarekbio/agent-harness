@@ -10,7 +10,7 @@ class BudgetExceeded(RuntimeError):
 
 @dataclass
 class Budget:
-    max_calls: int = 40
+    max_calls: int = 100
     max_usd: float = 0.50
     reserve_usd: float = 0.002  # expected cost of one call, held before it is made
     calls: int = 0

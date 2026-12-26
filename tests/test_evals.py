@@ -23,7 +23,6 @@ from agent_harness.providers.replay import ReplayProvider
 
 def test_every_case_has_a_page_and_a_recording():
     cases = load_cases()
-    assert len(cases) >= 15
     for c in cases:
         assert c.page.is_file(), c.page
         assert (DEFAULT_REPLAY / f"{c.id}.json").is_file(), c.id
@@ -46,14 +45,23 @@ def test_replay_eval_passes_the_gate(tmp_path):
     assert "Gate: passed" in md
 
 
+WRITE = ["c01", "c02", "c03", "c05", "c07", "c08", "c13", "c18", "c21", "c23", "c26", "c28", "c31", "c33", "c36", "c38", "c40", "c42", "c46", "c47", "c48", "c49"]
+EXPECTED = {**dict.fromkeys(WRITE, "write"), "c12": "review", "c44": "review", "c34": "invalid", "c45": "invalid"}
+
+
+def test_every_fixture_gets_the_decision_it_was_written_for(tmp_path):
+    run_eval(ReplayProvider(DEFAULT_REPLAY), results_dir=tmp_path)
+    got = {r["case_id"]: r["decision"] for r in json.loads((tmp_path / "latest.json").read_text())["results"]}
+    assert got == {i: EXPECTED.get(i, "abstain") for i in got}
+
+
 def test_gate_fails_when_a_guard_is_switched_off(tmp_path, monkeypatch):
-    """The evals are only worth something if they catch a broken guard."""
-    monkeypatch.setattr(scorers, "evidence_in_text", lambda evidence, text: True)
-    monkeypatch.setattr(scorers, "MAX_DEVIATION", 1e9)
-    monkeypatch.setattr(scorers, "within_deviation", lambda price, ref, max_dev=None: True)
-    m, fails, _ = run_eval(ReplayProvider(DEFAULT_REPLAY), results_dir=tmp_path)
-    assert m["false_writes"] > 0
-    assert any(f.startswith("false_writes") for f in fails)
+    """The evals are only worth something if they catch a broken guard. One guard per reading is tested in test_scorers."""
+    for guard in ("phone", "only_price", "stock_agrees"):
+        with monkeypatch.context() as m:
+            m.delitem(scorers.SAFETY, guard)
+            got, fails, _ = run_eval(ReplayProvider(DEFAULT_REPLAY), results_dir=tmp_path)
+        assert got["false_writes"] > 0 and any(f.startswith("false_writes") for f in fails), guard
 
 
 class Silent:

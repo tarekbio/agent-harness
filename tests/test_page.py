@@ -1,3 +1,5 @@
+import pytest
+
 from agent_harness.page import read_page
 
 
@@ -19,3 +21,16 @@ def test_jsonld_offers():
     p = read_page('<script type="application/ld+json">{"@type":"Product","offers":{"@type":"Offer","price":"47999",'
                   '"priceCurrency":"BDT","availability":"https://schema.org/InStock"}}</script><p>Galaxy</p>')
     assert p.jsonld_offers and str(p.jsonld_offers[0].get("price")) == "47999"
+
+
+def test_headings_and_product_names():
+    p = read_page('<h1>Galaxy <b>A56</b></h1><h1 hidden>secret</h1><script type="application/ld+json">'
+                  '[{"@type":"Product","name":"Galaxy A56"},{"@type":"Product","name":"Galaxy A56"}]</script>')
+    assert p.headings == ["Galaxy A56"] and p.jsonld_names == ["Galaxy A56"]
+
+
+@pytest.mark.parametrize("blob", ["5", "null", '"x"', "[null, 5]", "{", '{"@graph": null}', '{"@graph": 5}', '{"@graph": {"@type": "Product"}}',
+                                  '{"@type":"Product","name":5,"offers":5}', '{"@type":"Product","offers":[null]}', "[" * 100000])
+def test_broken_structured_data_never_crashes(blob):
+    p = read_page(f'<script type="application/ld+json">{blob}</script><p>a</p>')
+    assert p.text == "a" and p.jsonld_offers == [] and p.jsonld_names == []

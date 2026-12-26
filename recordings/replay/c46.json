@@ -1,0 +1,14 @@
+{
+  "prompt_sha": "c6e3646ab5a07202",
+  "source": "hand-written fixture: shows the guards at work, not a real model's answers",
+  "replies": [
+    {
+      "text": "{\"price\": 47999, \"in_stock\": true, \"confidence\": 0.9, \"evidence\": \"মূল্য ৪৭,৯৯৯ টাকা\"}",
+      "model": "fixture",
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null,
+      "latency_ms": null
+    }
+  ]
+}

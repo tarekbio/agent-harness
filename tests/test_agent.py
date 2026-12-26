@@ -48,7 +48,27 @@ def test_retry_after_invalid_json_then_write():
 
 def test_two_invalid_answers_abstain():
     res = PriceAgent(Scripted("nope", "still nope")).read(TASK, HTML)
-    assert res.decision == "abstain" and res.reason == "invalid_json" and not res.valid_json
+    assert res.decision == "invalid" and res.reason == "invalid_json" and not res.valid_json
+
+
+@pytest.mark.parametrize("bad", [
+    j(price=47999.4), j(price="47999"), j(price=True), j(price=[1]), j(price=0), j(price=10**400), j(confidence=7), j(confidence="0.9"),
+    j(in_stock="yes"), j(evidence=None), j(note="extra"), j(price=123, in_stock=False), '{"price": 1e999, "in_stock": true}',
+    j(confidence=float("nan")), '{"price": 47999}', "[]", "5", "null", "[" * 100000,
+    '{"price": 1, "price": 47999, "in_stock": true, "confidence": 0.9, "evidence": "Price: ৳47,999"}',
+])
+def test_an_answer_that_breaks_the_schema_is_invalid(bad):
+    res = PriceAgent(Scripted(bad, bad)).read(TASK, HTML)
+    assert res.decision == "invalid" and res.reason in ("invalid_json", "invalid_fields") and res.reading is None
+
+
+def test_a_whole_number_written_as_a_float_is_fine():
+    assert PriceAgent(Scripted(j(price=47999.0))).read(TASK, HTML).reading["price"] == 47999
+
+
+def test_a_budget_stop_after_an_invalid_answer_is_no_invalid_answer():
+    res = PriceAgent(Scripted("nope", j()), Budget(max_calls=1)).read(TASK, HTML)
+    assert (res.decision, res.reason) == ("abstain", "budget")
 
 
 def test_code_fenced_json_is_accepted():

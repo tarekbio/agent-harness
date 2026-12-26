@@ -10,6 +10,15 @@
 - New `price_coverage`: the readable prices that were stored correctly. A wrong price that went to review no longer
   looks like a success.
 - `agent-harness eval` takes `--dataset` and `--thresholds`.
+- The price must be the only selling price in taka that the page offers for the asked phone and variant. Sixteen of the
+  33 new fixtures are readings that 0.1.0 would have stored and should not: the other RAM size, a sibling phone, an instalment
+  total, a rumoured price, another currency, a price from a comment, "not out of stock" read as sold out.
+- The main heading must name exactly the asked phone. "Pixel 9 Pro XL" is not a "Pixel 9 Pro".
+- A page that contradicts the answer on stock stops it. Unknown stock goes to review.
+- Every safety check runs before review, so a reading that fails one is no longer sent to a person.
+- The model's answer is taken as it is or not at all: no rounding, clamping or defaults. New decision `invalid`.
+- Broken structured data (`null`, `{"@graph": null}`, a null offer) no longer stops a run.
+- The default call limit is 100, because the dataset has 49 cases. The dollar limit is unchanged.
 
 ## 0.1.0
 

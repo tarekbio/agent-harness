@@ -1,0 +1,14 @@
+{
+  "prompt_sha": "64ce5e78c2387607",
+  "source": "hand-written fixture: shows the guards at work, not a real model's answers",
+  "replies": [
+    {
+      "text": "{\"price\": null, \"in_stock\": false, \"confidence\": 0.9, \"evidence\": \"Samsung Galaxy A36 5G ৳38,999 Sold out\"}",
+      "model": "fixture",
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null,
+      "latency_ms": null
+    }
+  ]
+}
