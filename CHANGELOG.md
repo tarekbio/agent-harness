@@ -22,6 +22,8 @@
   requests could start where five fitted. A provider that reports no cost no longer counts as free, every HTTP retry
   takes its own reservation and a request above its hold stops the run. New `HARNESS_RESERVE_USD`.
 - Providers send one request per call. Retrying moved into the agent, where the budget can see it.
+- The review queue loses nothing when several processes add or decide at once: a lock around each change and an atomic
+  replace of the file. Eight writers adding 200 items used to keep a handful.
 - The default call limit is 100, because the dataset has 49 cases. The dollar limit is unchanged.
 
 ## 0.1.0
