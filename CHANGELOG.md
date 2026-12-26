@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- The eval gate fails closed. It used to pass with an empty dataset, a misspelt threshold, a missing result or a model
+  that never reads a price, because it skipped metrics that had no value.
+- Results are matched to cases by id, not by position.
+- Wrong writes are gated as a whole number (zero) and shown as "0 of 7 writes". The old limit of 0.5% was divided by all
+  cases, so it could not mean what it said.
+- New `price_coverage`: the readable prices that were stored correctly. A wrong price that went to review no longer
+  looks like a success.
+- `agent-harness eval` takes `--dataset` and `--thresholds`.
+
 ## 0.1.0
 
 - Price-reading agent: one model call, one retry for invalid JSON, a verbatim quote required.

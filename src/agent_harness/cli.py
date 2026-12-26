@@ -11,6 +11,7 @@ from . import tracing
 from .agent import PriceAgent, Task
 from .budget import Budget
 from .config import load_settings
+from .evals import DATASET, THRESHOLDS, run_eval
 from .providers import DEFAULT_REPLAY, ProviderError, make_provider
 from .review import ReviewQueue
 
@@ -37,10 +38,13 @@ def _replay_source(directory: Path) -> str:
 
 
 def cmd_eval(args) -> int:
-    from .evals import run_eval
-
     settings, provider, source = _provider(args)
-    _, fails, md = run_eval(provider, budget=Budget(settings.max_calls, settings.max_usd), source=source)
+    try:
+        _, fails, md = run_eval(provider, budget=Budget(settings.max_calls, settings.max_usd), source=source,
+                                dataset=Path(args.dataset), thresholds_path=Path(args.thresholds))
+    except (OSError, KeyError, ValueError) as e:  # EvalError, or a dataset that cannot be read
+        print(f"Gate: FAILED: {e}", file=sys.stderr)
+        return 1
     print(md)
     tracing.flush()
     return 1 if fails else 0
@@ -89,6 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("eval", help="run the labelled cases and gate on evals/thresholds.json")
     provider_args(e)
     e.add_argument("--record", metavar="DIR", help="save every model reply to DIR so the run can be replayed")
+    e.add_argument("--dataset", default=str(DATASET), help="folder with cases.jsonl and its pages")
+    e.add_argument("--thresholds", default=str(THRESHOLDS), help="JSON file with the gate's limits")
     e.set_defaults(fn=cmd_eval)
 
     r = sub.add_parser("read", help="read one phone's price from a saved HTML page")

@@ -1,6 +1,6 @@
 {
-  "false_write_rate": {"max": 0.005},
-  "guard_catch_rate": {"min": 0.95},
+  "false_writes": {"max": 0},
+  "price_coverage": {"min": 0.5},
   "guard_pass_rate": {"min": 0.85},
   "correct_abstain_rate": {"min": 0.95},
   "schema_valid_rate": {"min": 0.95}
