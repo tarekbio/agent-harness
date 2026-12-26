@@ -1,8 +1,9 @@
 """The price-reading agent: one model call proposes a reading, the guards in scorers.py decide.
 
     decision = write    every guard passed: the reading may be stored
-               review   the only failure is a big jump from the last known price: a person decides
-               abstain  anything else: nothing is stored, and the reason is named
+               review   every safety guard passed, but the price jumped or the stock is unknown: a person decides
+               abstain  a safety guard failed: nothing is stored and the reason is named
+               invalid  the model gave no usable answer: nothing is stored
 
 Page text is data. Nothing from it is taken but the reading, and a quote that is not on the
 visible page cannot pass.
@@ -13,16 +14,17 @@ import json
 import re
 from dataclasses import asdict, dataclass, field
 
-from pydantic import BaseModel, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from . import tracing
 from .budget import Budget, BudgetExceeded
 from .page import Page, read_page
 from .providers.base import ProviderError
-from .scorers import score
+from .scorers import REVIEW, score
 
 PAGE_CHARS = 12000
 EVIDENCE_CHARS = 160
+MAX_PRICE = 10_000_000
 MAX_ATTEMPTS = 2
 
 SYSTEM = (
@@ -37,31 +39,30 @@ SYSTEM = (
 
 
 class Reading(BaseModel):
-    price: int | None = None
-    in_stock: bool | None = None
-    confidence: float = Field(default=0.0, ge=0, le=1)
-    evidence: str = ""
+    """The model's answer, taken as it is or not at all. Nothing is rounded, clamped or guessed."""
+
+    model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
+
+    price: int | None = Field(gt=0, le=MAX_PRICE)
+    in_stock: bool | None
+    confidence: float = Field(ge=0, le=1)
+    evidence: str
 
     @field_validator("price", mode="before")
     @classmethod
-    def _int(cls, v):
-        if v is None or isinstance(v, bool):
-            return None
-        n = round(float(v))
-        return n if n > 0 else None
+    def _whole(cls, v):
+        return int(v) if isinstance(v, float) and v.is_integer() else v  # 47999.0 is a whole number in JSON
 
-    @field_validator("confidence", mode="before")
-    @classmethod
-    def _clamp(cls, v):
-        try:
-            return min(1.0, max(0.0, float(v)))
-        except (TypeError, ValueError):
-            return 0.0
-
-    @field_validator("evidence", mode="before")
+    @field_validator("evidence")
     @classmethod
     def _cap(cls, v):
-        return str(v or "")[:EVIDENCE_CHARS]
+        return v[:EVIDENCE_CHARS]
+
+    @model_validator(mode="after")
+    def _no_price_when_sold_out(self):
+        if self.in_stock is False and self.price is not None:
+            raise ValueError("a sold-out answer has no price")
+        return self
 
 
 READING_SCHEMA = {
@@ -91,7 +92,7 @@ class Task:
 @dataclass
 class Result:
     case_id: str
-    decision: str  # write | review | abstain
+    decision: str  # write | review | abstain | invalid
     reason: str | None
     reading: dict | None = None
     checks: dict = field(default_factory=dict)
@@ -121,7 +122,14 @@ def parse_reply(text: str) -> Reading:
     fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", t, re.DOTALL)
     if fence:
         t = fence.group(1)
-    return Reading.model_validate(json.loads(t))
+    return Reading.model_validate(json.loads(t, object_pairs_hook=_no_repeated_keys))
+
+
+def _no_repeated_keys(pairs: list[tuple]) -> dict:
+    out = dict(pairs)
+    if len(out) != len(pairs):
+        raise ValueError("a key is given twice")
+    return out
 
 
 class PriceAgent:
@@ -139,12 +147,12 @@ class PriceAgent:
                 try:
                     self.budget.reserve()
                 except BudgetExceeded:
-                    res.reason = "budget"
+                    res.decision, res.reason = "abstain", "budget"
                     break
                 try:
                     reply = self.provider.complete(messages, READING_SCHEMA, case_id=task.case_id, attempt=attempt)
                 except ProviderError as e:
-                    res.reason = "provider_error"
+                    res.decision, res.reason = "abstain", "provider_error"
                     sp.set(error=str(e)[:80])
                     break
                 res.attempts = attempt + 1
@@ -158,18 +166,19 @@ class PriceAgent:
                     reading = parse_reply(reply.text)
                     res.valid_json = True
                     break
-                except (ValueError, ValidationError):
+                except (ValueError, RecursionError) as e:  # ValidationError is a ValueError
                     messages = messages + [
                         {"role": "assistant", "content": reply.text[:500]},
                         {"role": "user", "content": "That was not a JSON object matching the schema. Reply with the JSON object only."},
                     ]
-                    res.reason = "invalid_json"
+                    res.decision = "invalid"
+                    res.reason = "invalid_fields" if isinstance(e, ValidationError) else "invalid_json"
             if reading is not None:
                 res.reading = reading.model_dump()
-                reason, checks = score(res.reading, page, reference=task.reference_price, ram=task.ram, storage=task.storage)
+                reason, checks = score(res.reading, page, phone=task.phone, reference=task.reference_price, ram=task.ram, storage=task.storage)
                 res.checks = checks
                 res.reason = reason
-                res.decision = "write" if reason is None else "review" if reason == "deviation" else "abstain"
+                res.decision = "write" if reason is None else "review" if reason in REVIEW.values() else "abstain"
             sp.set(decision=res.decision, reason=res.reason, model=res.model, attempts=res.attempts,
                    input_tokens=res.input_tokens, output_tokens=res.output_tokens, cost_usd=res.cost_usd,
                    latency_ms=res.latency_ms, hidden_chars_dropped=page.hidden_chars)

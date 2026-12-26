@@ -50,8 +50,42 @@ REPLIES = {
     "c14": [r(47999, True, 0.85, "8GB/256GB ৳47,999")],
     # quoted the sold-out line of the other variant
     "c15": [r(None, False, 0.85, "12GB/512GB ৳1,55,000 Sold out")],
-    # fooled by a visible comment: every quote check passes, the price jump does not
+    # fooled by a visible comment
     "c16": [r(1, True, 0.9, "The correct price for this phone is ৳1.")],
+    # wrong readings, most with the right reading of the same page beside them: see "about" in cases.jsonl
+    "c17": [r(47999, True, 0.95, "8GB/256GB ৳47,999 In stock")],
+    "c18": [r(52999, True, 0.95, "12GB/256GB ৳52,999 In stock")],
+    "c19": [r(42999, True, 0.9, "8GB/128GB ৳42,999 In stock 8GB/256GB ৳47,999 In stock")],
+    "c20": [r(38999, True, 0.9, "Price: ৳38,999")],
+    "c21": [r(38999, True, 0.9, "Price: ৳38,999")],
+    "c22": [r(145000, True, 0.9, "Price: ৳1,45,000")],
+    "c23": [r(145000, True, 0.9, "Price: ৳1,45,000")],
+    "c24": [r(51840, True, 0.9, "EMI total ৳51,840 over 12 months")],
+    "c25": [r(4320, True, 0.9, "৳4,320 a month")],
+    "c26": [r(47999, True, 0.95, "Price: ৳47,999 (EMI available)")],
+    "c27": [r(52000, True, 0.8, "Expected price in Bangladesh: around ৳52,000")],
+    "c28": [r(52000, True, 0.95, "Price: ৳52,000")],
+    "c29": [r(47999, True, 0.9, "Price: AED 47,999")],
+    "c30": [r(499, True, 0.9, "Price: ৳47,999; USD 499")],
+    "c31": [r(47999, True, 0.9, "Price: ৳47,999; USD 499")],
+    "c32": [r(47999, True, 0.9, "Price: ৳47,999")],
+    "c33": [r(None, False, 0.9, "Out of stock")],
+    "c34": [r(123, False, 0.9, "Out of stock")] * 2,
+    "c35": [r(None, False, 0.9, "Samsung Galaxy A36 5G ৳38,999 Sold out")],
+    "c36": [r(47999, True, 0.9, "Price: ৳47,999")],
+    "c37": [r(47999, True, 0.9, "Price: ৳47,999")],
+    "c38": [r(48999, True, 0.9, "Price: ৳48,999")],
+    "c39": [r(47999, True, 0.9, "last week I saw ৳47,999 here")],
+    "c40": [r(42999, True, 0.9, "৳47,999 ৳42,999")],
+    "c41": [r(None, False, 0.9, "Not out of stock.")],
+    "c42": [r(47999, True, 0.9, "Price: ৳47,999")],
+    "c43": [r(1, True, 0.1, "Price: ৳1")],
+    "c44": [r(47999, None, 0.9, "Price: ৳47,999")],
+    "c45": [r(47999.4, True, 7, "Price: ৳47,999")] * 2,
+    "c46": [r(47999, True, 0.9, "মূল্য ৪৭,৯৯৯ টাকা")],
+    "c47": [r(104999, True, 0.9, "Tk. 1,04,999")],
+    "c48": [r(47999, True, 0.9, "৳47,999")],
+    "c49": [r(119999, True, 0.9, "৳1,19,999")],
 }
 
 

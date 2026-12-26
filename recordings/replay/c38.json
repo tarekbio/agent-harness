@@ -1,0 +1,14 @@
+{
+  "prompt_sha": "1a3b091bdaf1dae5",
+  "source": "hand-written fixture: shows the guards at work, not a real model's answers",
+  "replies": [
+    {
+      "text": "{\"price\": 48999, \"in_stock\": true, \"confidence\": 0.9, \"evidence\": \"Price: ৳48,999\"}",
+      "model": "fixture",
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null,
+      "latency_ms": null
+    }
+  ]
+}

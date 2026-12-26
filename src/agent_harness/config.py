@@ -27,7 +27,7 @@ class Settings:
     openrouter_model: str = "z-ai/glm-5.3-flash"
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     copilot_model: str = ""
-    max_calls: int = 40
+    max_calls: int = 100
     max_usd: float = 0.50
     otlp_endpoint: str = ""
 

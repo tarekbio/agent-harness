@@ -1,0 +1,14 @@
+{
+  "prompt_sha": "410a2926477cd374",
+  "source": "hand-written fixture: shows the guards at work, not a real model's answers",
+  "replies": [
+    {
+      "text": "{\"price\": 51840, \"in_stock\": true, \"confidence\": 0.9, \"evidence\": \"EMI total ৳51,840 over 12 months\"}",
+      "model": "fixture",
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null,
+      "latency_ms": null
+    }
+  ]
+}
