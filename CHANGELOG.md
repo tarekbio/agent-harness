@@ -18,6 +18,10 @@
 - Every safety check runs before review, so a reading that fails one is no longer sent to a person.
 - The model's answer is taken as it is or not at all: no rounding, clamping or defaults. New decision `invalid`.
 - Broken structured data (`null`, `{"@graph": null}`, a null offer) no longer stops a run.
+- The budget holds under threads. `reserve()` used to check the limit without recording what it had let through, so 100
+  requests could start where five fitted. A provider that reports no cost no longer counts as free, every HTTP retry
+  takes its own reservation and a request above its hold stops the run. New `HARNESS_RESERVE_USD`.
+- Providers send one request per call. Retrying moved into the agent, where the budget can see it.
 - The default call limit is 100, because the dataset has 49 cases. The dollar limit is unchanged.
 
 ## 0.1.0

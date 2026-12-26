@@ -112,10 +112,15 @@ with word lists for instalments, old prices and stock, so an unusual page is ref
 wording nobody has seen yet can still slip through. That is what the review queue, the last known price and new cases
 are for.
 
-Around that loop: a **budget** (calls and dollars, reserved before each call so a run can't overspend), a **review
-queue** (`agent-harness review`), **retries** for invalid JSON, **recordings** that make any run replayable offline and
-refuse to replay when the prompt has changed and **tracing** that carries ids, decisions, tokens and cost but never page
-text or prompts.
+Around that loop: a **budget** (below), a **review queue** (`agent-harness review`), **retries** for invalid JSON,
+**recordings** that make any run replayable offline and refuse to replay when the prompt has changed and **tracing** that
+carries ids, decisions, tokens and cost but never page text or prompts.
+
+**The budget** has a call limit and a dollar limit. Every request, retries included, holds `HARNESS_RESERVE_USD` before
+it is sent and settles its real cost once. A request without a reported cost counts as the full hold and is shown as an
+estimate. If one request costs more than it held, no new one starts. So the total can pass the dollar limit only by what
+the requests already on their way cost above their holds. The Copilot SDK does not report cost here and may retry by
+itself: with that provider only the call limit holds and the command says so.
 
 ## Run a real model
 

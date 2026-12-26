@@ -84,8 +84,8 @@ def test_budget_stops_before_the_call():
     p = Scripted(j())
     res = PriceAgent(p, Budget(max_calls=0)).read(TASK, HTML)
     assert res.reason == "budget" and p.calls == 0
-    b = Budget(max_calls=10, max_usd=0.01, reserve_usd=0.004)
-    b.reserve(); b.charge(0.007)
+    b = Budget(max_calls=10, max_usd=0.01, reserve_usd=0.008)
+    b.settle(b.reserve(), 0.007)
     with pytest.raises(BudgetExceeded):
         b.reserve()
 

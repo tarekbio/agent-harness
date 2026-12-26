@@ -29,6 +29,7 @@ class Settings:
     copilot_model: str = ""
     max_calls: int = 100
     max_usd: float = 0.50
+    reserve_usd: float = 0.002
     otlp_endpoint: str = ""
 
     def __repr__(self) -> str:  # never print a key
@@ -46,6 +47,7 @@ def load_settings(**overrides) -> Settings:
         copilot_model=env.get("COPILOT_MODEL", ""),
         max_calls=int(env.get("HARNESS_MAX_CALLS") or Settings.max_calls),
         max_usd=float(env.get("HARNESS_MAX_USD") or Settings.max_usd),
+        reserve_usd=float(env.get("HARNESS_RESERVE_USD") or Settings.reserve_usd),
         otlp_endpoint=env.get("OTEL_EXPORTER_OTLP_ENDPOINT", ""),
     )
     return Settings(**{**s.__dict__, **{k: v for k, v in overrides.items() if v is not None}})

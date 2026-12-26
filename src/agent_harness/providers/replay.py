@@ -15,6 +15,7 @@ from .base import ModelReply, ProviderError, prompt_sha
 
 class ReplayProvider:
     name = "replay"
+    offline = True
 
     def __init__(self, directory: str | Path) -> None:
         self.directory = Path(directory)
@@ -43,6 +44,8 @@ class RecordingProvider:
     def __init__(self, inner, directory: str | Path, source: str) -> None:
         self.inner = inner
         self.name = f"{inner.name}+record"
+        self.offline = getattr(inner, "offline", False)
+        self.dollar_limit = getattr(inner, "dollar_limit", True)
         self.directory = Path(directory)
         self.source = source
         self._open: dict[str, dict] = {}

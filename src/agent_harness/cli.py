@@ -37,15 +37,29 @@ def _replay_source(directory: Path) -> str:
     return directory.name
 
 
+def _budget(settings, provider) -> Budget:
+    if not getattr(provider, "dollar_limit", True):
+        print(f"{provider.name}: call limit only, no dollar limit. This provider does not report what a request costs.",
+              file=sys.stderr)
+    return Budget(settings.max_calls, settings.max_usd, settings.reserve_usd)
+
+
+def _print_spend(provider, budget: Budget) -> None:
+    if not getattr(provider, "offline", False):
+        print(f"Spend: {budget.summary()}", file=sys.stderr)
+
+
 def cmd_eval(args) -> int:
     settings, provider, source = _provider(args)
     try:
-        _, fails, md = run_eval(provider, budget=Budget(settings.max_calls, settings.max_usd), source=source,
+        budget = _budget(settings, provider)
+        _, fails, md = run_eval(provider, budget=budget, source=source,
                                 dataset=Path(args.dataset), thresholds_path=Path(args.thresholds))
     except (OSError, KeyError, ValueError) as e:  # EvalError, or a dataset that cannot be read
         print(f"Gate: FAILED: {e}", file=sys.stderr)
         return 1
     print(md)
+    _print_spend(provider, budget)
     tracing.flush()
     return 1 if fails else 0
 
@@ -55,11 +69,13 @@ def cmd_read(args) -> int:
     html = Path(args.html).read_text(encoding="utf-8")
     task = Task(case_id=args.case_id or Path(args.html).stem, phone=args.phone, variant=args.variant, ram=args.ram,
                 storage=args.storage, reference_price=args.reference, shop=args.shop)
-    res = PriceAgent(provider, Budget(settings.max_calls, settings.max_usd)).read(task, html)
+    budget = _budget(settings, provider)
+    res = PriceAgent(provider, budget).read(task, html)
     if res.decision == "review" and args.queue:
         res_id = ReviewQueue(args.queue).add(asdict(task), res.reading or {}, res.reason or "")
         print(f"queued for review as {res_id}", file=sys.stderr)
     print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+    _print_spend(provider, budget)
     tracing.flush()
     return 0
 
