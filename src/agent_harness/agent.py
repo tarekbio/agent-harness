@@ -11,7 +11,9 @@ visible page cannot pass.
 from __future__ import annotations
 
 import json
+import math
 import re
+import time
 from dataclasses import asdict, dataclass, field
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
@@ -19,13 +21,14 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from . import tracing
 from .budget import Budget, BudgetExceeded
 from .page import Page, read_page
-from .providers.base import ProviderError
+from .providers.base import ModelReply, ProviderError, RetryableError
 from .scorers import REVIEW, score
 
 PAGE_CHARS = 12000
 EVIDENCE_CHARS = 160
 MAX_PRICE = 10_000_000
-MAX_ATTEMPTS = 2
+MAX_ATTEMPTS = 2   # answers asked for, when the first one is unusable
+MAX_REQUESTS = 3   # requests per answer, when the provider fails for a moment
 
 SYSTEM = (
     "You read the price of ONE phone variant from a shop page in Bangladesh. Reply with a JSON object only: "
@@ -137,6 +140,25 @@ class PriceAgent:
         self.provider = provider
         self.budget = budget or Budget()
 
+    def _ask(self, messages: list[dict], *, case_id: str, attempt: int) -> ModelReply:
+        """One answer. Every request sent for it, retries included, has its own reservation."""
+        offline = getattr(self.provider, "offline", False)
+        for request in range(1, MAX_REQUESTS + 1):
+            reservation = None if offline else self.budget.reserve()
+            cost = None
+            try:
+                reply = self.provider.complete(messages, READING_SCHEMA, case_id=case_id, attempt=attempt)
+                cost = reply.cost_usd
+                return reply
+            except RetryableError:
+                if request == MAX_REQUESTS:
+                    raise
+            finally:
+                if reservation is not None:
+                    self.budget.settle(reservation, cost)
+            time.sleep(2 ** (request - 1))
+        raise AssertionError("unreachable")
+
     def read(self, task: Task, html: str) -> Result:
         page = read_page(html)
         messages = build_messages(task, page)
@@ -145,12 +167,11 @@ class PriceAgent:
             reading: Reading | None = None
             for attempt in range(MAX_ATTEMPTS):
                 try:
-                    self.budget.reserve()
-                except BudgetExceeded:
+                    reply = self._ask(messages, case_id=task.case_id, attempt=attempt)
+                except BudgetExceeded as e:
                     res.decision, res.reason = "abstain", "budget"
+                    sp.set(error=str(e)[:80])
                     break
-                try:
-                    reply = self.provider.complete(messages, READING_SCHEMA, case_id=task.case_id, attempt=attempt)
                 except ProviderError as e:
                     res.decision, res.reason = "abstain", "provider_error"
                     sp.set(error=str(e)[:80])
@@ -159,9 +180,8 @@ class PriceAgent:
                 res.model = reply.model
                 for k in ("input_tokens", "output_tokens", "cost_usd", "latency_ms"):
                     v = getattr(reply, k)
-                    if v is not None:
+                    if isinstance(v, (int, float)) and math.isfinite(v):
                         setattr(res, k, (getattr(res, k) or 0) + v)
-                self.budget.charge(reply.cost_usd)
                 try:
                     reading = parse_reply(reply.text)
                     res.valid_json = True

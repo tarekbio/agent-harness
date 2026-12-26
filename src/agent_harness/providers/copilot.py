@@ -16,6 +16,7 @@ from .base import ModelReply, ProviderError
 
 class CopilotProvider:
     name = "copilot"
+    dollar_limit = False  # the SDK does not report cost here and may retry by itself
 
     def __init__(self, api_key: str, model: str, base_url: str = "https://openrouter.ai/api/v1", timeout_s: float = 90.0) -> None:
         if not api_key:
